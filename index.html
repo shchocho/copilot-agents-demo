@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>업무 에이전트 시연 (외부용)</title>
+<meta name="robots" content="noindex">
+<script>
+  // 첫 화면 전에 테마를 정해 깜빡임을 막는다
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<style>
+/* 한 파일로 옮겨 쓸 수 있게 Universal Design DNA 토큰 중 쓰는 것만 넣었다. fonts/ 폴더가 옆에 없으면 시스템 글꼴로 보인다. */
+@font-face { font-family: "Pretendard Variable"; src: url("fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+:root, [data-theme="light"] {
+  --canvas: #f5f4f0; --surface: #ffffff; --surface-sunken: #ebeae5;
+  --ink: #121211; --ink-secondary: #47463f; --ink-muted: #696862;
+  --border: #8f8d86; --divider: #e2e0da;
+  --primary: #121211; --primary-hover: #34332f; --on-primary: #ffffff;
+  --accent: #2a44c6; --accent-subtle: #e7eafb; --focus: var(--accent);
+  --success: #08676f; --warning: #875200; --warning-subtle: #faefd7;
+}
+[data-theme="dark"] {
+  --canvas: #0e0e0d; --surface: #161615; --surface-sunken: #080808;
+  --ink: #edece8; --ink-secondary: #bebcb5; --ink-muted: #96948d;
+  --border: #6f6d67; --divider: #2a2927;
+  --primary: #edece8; --primary-hover: #d6d4ce; --on-primary: #121211;
+  --accent: #8ea0ff; --accent-subtle: #1c2142; --focus: var(--accent);
+  --success: #5fc3c9; --warning: #f0b45a; --warning-subtle: #2e2412;
+}
+:root {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --r-md: 8px; --r-lg: 12px; --r-xl: 20px; --r-full: 999px; --fast: 140ms; --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.65 var(--font-sans); word-break: keep-all; overflow-wrap: anywhere; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s1); min-height: 44px; padding: 0 var(--s4);
+  border-radius: var(--r-md); border: 1px solid transparent; font: 600 15px/1.2 var(--font-sans); text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color var(--fast) var(--ease); }
+.btn:active { transform: scale(0.98); }
+.btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+.btn-secondary:hover { background: var(--surface-sunken); }
+.btn[hidden] { display: none; }
+.btn-quiet { background: transparent; color: var(--ink-secondary); }
+.btn-quiet:hover { background: var(--surface-sunken); color: var(--ink); }
+.btn-sm { min-height: 36px; padding: 0 var(--s3); font-size: 14px; }
+
+/* 화면: 위 막대 + [목록 | 대화 창 | 샘플 시험] */
+.app { height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s2) var(--s6); background: var(--surface); border-bottom: 1px solid var(--divider); }
+.brand { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.brand-sub { font-size: 13px; font-weight: 500; color: var(--ink-muted); margin-left: var(--s2); }
+.chat-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s6); text-align: center; color: var(--ink-muted); font-size: 14px; background: var(--surface); }
+.chat-empty[hidden] { display: none; }
+.work { display: grid; grid-template-columns: 280px minmax(0, 1fr) 360px; min-height: 0; }
+
+.agents { background: var(--surface); border-right: 1px solid var(--divider); padding: var(--s4) var(--s3); overflow-y: auto; display: flex; flex-direction: column; gap: var(--s1); }
+.group { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-muted); padding: var(--s4) var(--s3) var(--s1); }
+.group:first-child { padding-top: var(--s1); }
+.agent { display: flex; gap: var(--s3); padding: var(--s3); border-radius: var(--r-md); color: var(--ink); text-decoration: none; min-height: 44px; transition: background-color var(--fast) var(--ease); }
+.agent:hover { background: var(--surface-sunken); }
+.agent[aria-current="page"] { background: var(--accent-subtle); }
+.agent[aria-current="page"] .num { color: var(--accent); }
+.num { font: 500 14px/1.6 var(--font-mono); color: var(--ink-muted); min-width: 1.2em; }
+.agent .name { font-size: 15px; font-weight: 600; line-height: 1.5; }
+
+.main { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s5) var(--s6); min-width: 0; min-height: 0; }
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s4); }
+.head h1 { font-size: 21px; line-height: 1.36; font-weight: 600; letter-spacing: -0.008em; }
+.role { color: var(--ink-secondary); font-size: 15px; }
+.chat { position: relative; flex: 1; min-height: 480px; background: var(--surface); border: 1px solid var(--divider); border-radius: var(--r-lg); overflow: hidden; }
+.chat-wait { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s6); text-align: center; color: var(--ink-muted); font-size: 14px; }
+.chat iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--surface); }
+.chat iframe[hidden] { display: none; }
+.help { display: flex; gap: var(--s2); align-items: baseline; font-size: 13px; color: var(--ink-secondary); }
+.tag { flex: none; font-size: 12px; font-weight: 600; line-height: 1.6; padding: 0 var(--s2); border-radius: var(--r-full); background: var(--warning-subtle); color: var(--warning); }
+
+.tests-pane { border-left: 1px solid var(--divider); background: var(--surface); padding: var(--s5) var(--s4); overflow-y: auto; display: flex; flex-direction: column; gap: var(--s3); }
+.tests-pane h2 { font-size: 15px; font-weight: 600; }
+.tests-pane .sub { font-size: 13px; color: var(--ink-muted); }
+.test { border: 1px solid var(--divider); border-radius: var(--r-lg); padding: var(--s3) var(--s4); background: var(--canvas); }
+.test.done { border-color: var(--success); }
+.test-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s1); }
+.test-no { font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+.test.done .test-no { color: var(--success); }
+.check { display: inline-flex; align-items: center; gap: var(--s2); min-height: 36px; font-size: 13px; color: var(--ink-secondary); cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--success); cursor: pointer; }
+.test dt { font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-top: var(--s2); }
+.test dd { font-size: 14px; line-height: 1.6; }
+.files { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s1); }
+.file { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--s3); border: 1px solid var(--border); border-radius: var(--r-md); font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: none; background: var(--surface); }
+.file:hover { background: var(--surface-sunken); }
+.ask { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s2); }
+.ask .btn { flex: none; margin-top: -4px; }
+.expect { color: var(--ink-secondary); }
+
+.video-dlg { width: min(960px, calc(100vw - 32px)); padding: var(--s4); border: 1px solid var(--divider); border-radius: var(--r-xl); background: var(--surface); color: var(--ink); }
+.video-dlg::backdrop { background: rgb(0 0 0 / 0.6); }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s3); }
+.dlg-head h2 { font-size: 17px; line-height: 1.4; font-weight: 600; }
+.video-dlg video { display: block; width: 100%; height: auto; max-height: calc(100vh - 140px); border-radius: var(--r-md); background: #fff; }
+@media (max-width: 1279px) {
+  .app { height: auto; min-height: 100dvh; }
+  .work { grid-template-columns: 260px minmax(0, 1fr); }
+  .main { min-height: 100dvh; }
+  .tests-pane { grid-column: 2; border-left: 0; border-top: 1px solid var(--divider); }
+  .chat { min-height: 70dvh; }
+}
+@media (max-width: 767px) {
+  .topbar { padding: var(--s2) var(--s4); }
+  .work { grid-template-columns: 1fr; }
+  .agents { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--divider); padding: var(--s2) var(--s3); }
+  .group { display: none; }
+  .agent { white-space: nowrap; align-items: center; padding: var(--s2) var(--s3); }
+  .main { padding: var(--s4); min-height: auto; }
+  .head { flex-direction: column; gap: var(--s2); }
+  .tests-pane { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .btn:active { transform: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <p class="brand">업무 에이전트 시연 <span class="brand-sub">외부용 · 로그인 없음</span></p>
+    <button class="btn btn-quiet" id="theme" type="button" aria-pressed="false">어두운 화면</button>
+  </header>
+  <div class="work">
+    <nav class="agents" aria-label="에이전트" id="nav"></nav>
+
+    <main class="main" aria-labelledby="agent-name">
+      <div class="head">
+        <div>
+          <h1 id="agent-name"></h1>
+          <p class="role" id="agent-role"></p>
+        </div>
+        <a class="btn btn-secondary" id="open-copilot" target="_blank" rel="noopener">Copilot에서 열기<span aria-hidden="true"> ↗</span></a>
+        <button class="btn btn-secondary" id="open-video" type="button" aria-haspopup="dialog" hidden>시연 영상</button>
+      </div>
+      <div class="chat" id="chat">
+        <p class="chat-wait">대화 창을 여는 중입니다.</p>
+        <p class="chat-empty" id="chat-empty" hidden>이 에이전트의 시연판은 아직 준비 중입니다.</p>
+      </div>
+      <p class="help"><span class="tag">시연판</span><span>회사 데이터 없이 <strong>대화에 첨부한 파일만</strong> 씁니다. 보내기·저장·승인은 하지 않고 초안까지만 만듭니다. 실제 업무는 내부용 에이전트(Microsoft 로그인)가 처리합니다.</span></p>
+    </main>
+
+    <aside class="tests-pane" aria-labelledby="tests-title">
+      <div>
+        <h2 id="tests-title">샘플 시험</h2>
+        <p class="sub">파일을 받아 대화 창에 첨부하고, 질문을 붙여 넣은 뒤 기대 결과와 비교하세요. 시험마다 새 대화로 하세요.</p>
+      </div>
+      <ol id="tests"></ol>
+      <p class="sr-only" aria-live="polite" id="status"></p>
+    </aside>
+  </div>
+</div>
+<dialog class="video-dlg" id="video-dlg" aria-labelledby="video-title">
+  <div class="dlg-head"><h2 id="video-title"></h2><button class="btn btn-quiet btn-sm" type="button" id="video-close">닫기</button></div>
+  <video id="video" controls muted playsinline preload="none"></video>
+</dialog>
+<script>
+// 대화 창 = Copilot Studio "앱" 채널 삽입 주소. 대체 링크 = Teams + Microsoft 365 채널의 앱 ID(titleId).
+// shortcut: 에이전트·시험 데이터는 app.js와 같은 내용을 복사해 두었다(이 파일 하나만 옮겨도 동작하게). 두 페이지를 계속 쓰면 공용 data.js로 뺀다.
+const ENV = 'Default-58e00093-ef26-4457-91fc-3452b2e48e87';
+const chatUrl = bot => `https://copilotstudio.microsoft.com/environments/${ENV}/bots/${bot}/webchat?__version__=2&enableFileAttachment=true&cliAgent=true`;
+const copilotUrl = id => `https://m365.cloud.microsoft/chat/?titleId=${id}&source=copilot-studio`;
+const FILES = {
+  csp: ['samples/csp-invoice-2026-11.csv', 'CSP_청구서_2026-11.csv'],
+  billing: ['samples/customer-billing-2026-11.csv', '고객_청구내역_2026-11.csv'],
+  license: ['samples/license-usage-2026-11.xlsx', '라이선스_사용량_2026-11.xlsx'],
+  tickets: ['samples/tickets-20.csv', '기술지원_티켓_20건.csv'],
+  weekly: ['samples/weekly-activity-2026-11.csv', '주간_활동로그_2026-11.csv'],
+  daon: ['samples/customer-summary-daon.docx', '고객요약_다온물류.docx'],
+  project: ['samples/project-status-2026-11-30.xlsx', '프로젝트현황_2026-11-30.xlsx'],
+  avail: ['samples/meeting-availability-2026-12.csv', '회의_참석자_가용시간_2026-12.csv'],
+  prevmin: ['samples/meeting-prev-minutes-2026-11-24.txt', '회의_지난회의록_한빛물산_2026-11-24.txt'],
+  pilot: ['samples/minutes-pilot-2026-11-25.txt', '회의록_한빛물산_파일럿_2026-11-25.txt'],
+  decmin: ['samples/decision-minutes-2026-11-26.txt', '의사결정_회의록_2026-11-26.txt'],
+  declog: ['samples/decision-log-existing.csv', '의사결정_로그_기존.csv'],
+  sales: ['samples/monthly-sales-2025-12-2026-11.csv', '월별_매출_2025-12_2026-11.csv'],
+};
+// 시험 1을 이 대화 창에서 실제로 묻고 녹화한 영상(23~25초, 2026-12-01). 경로를 글자 그대로 둬야 make_share.py가 한 파일판에 넣는다.
+const VIDEOS = { 6: 'videos/06-front-desk.mp4', 1: 'videos/01-proposal-quote.mp4', 2: 'videos/02-license.mp4', 3: 'videos/03-billing.mp4',
+  4: 'videos/04-ticket-triage.mp4', 5: 'videos/05-weekly-report.mp4', 7: 'videos/07-project-update.mp4', 8: 'videos/08-meeting-agenda.mp4',
+  9: 'videos/09-task-extraction.mp4', 10: 'videos/10-decision-log.mp4', 11: 'videos/11-data-insights.mp4' };
+const AGENTS = [
+  { no: '6', group: '처음이면', bot: 'crb2f_bot_v9GPEk', title: null, name: '안내 데스크',
+    role: '요청을 알맞은 담당 에이전트(1~5번, 7~11번)에게 넘깁니다. 담당이 만든 파일은 여기로 넘어오지 않으니, 파일이 필요하면 담당 에이전트를 고르세요.',
+    tests: [
+      { ask: '다온물류 태블릿 30대 Intune 등록이 풀렸대요. 어떻게 처리하죠?', expect: '티켓 분류 도우미에게 넘김. S1, 기기(Intune), 엔드포인트팀.' },
+      { files: ['pilot'], ask: '어제 파일럿 회의에서 누가 언제까지 뭐 하기로 했는지 정리해 주세요.', expect: '작업 추출 도우미에게 넘김. 진행 5·취소 1·제외 3. 엑셀 대신 표로 보여 줌.' },
+      { ask: '다음 달 회사 워크숍 장소 추천해 줄래요?', expect: '"담당 에이전트 없음"과 맡는 업무 안내.' } ] },
+  { no: '1', group: '업무별 담당', bot: 'crb2f_bot_HiDuxy', title: null, name: '제안서·견적 도우미',
+    role: '고객 제안서 초안과 견적. 승인 요청은 초안까지만 만듭니다.',
+    tests: [
+      { ask: '세온바이오에 Teams Premium 30석 1년 견적 부탁해요. 할인은 3% 넣어 주세요.', expect: '견적 엑셀. 5,281,200원, 부가세 528,120원.' },
+      { files: ['daon'], ask: '다온물류가 다음 분기에 Copilot 파일럿 10석을 검토한대요. 보낼 제안 문서 준비해 줄래요?', expect: '제안서 Word와 견적 엑셀. 합계 5,376,000원. 승인 요청 제안 1개.' } ] },
+  { no: '2', group: '업무별 담당', bot: 'crb2f_bot_ZqRsji', title: null, name: '라이선스 최적화 도우미',
+    role: '안 쓰는 라이선스와 1년 절감액, 요금제 변경안.',
+    tests: [
+      { files: ['license'], ask: '첨부한 파일로 한빛물산 안 쓰는 라이선스와 1년 절감액을 알려 주세요.', expect: '33석, 1년 9,110,400원.' },
+      { files: ['license'], ask: '첨부한 파일 기준으로, 세온바이오에서 E5 쓰는 사람 중에 E3로 내려도 될 사람이 몇 명이고 1년에 얼마나 줄어들까요?', expect: '28명, 1년 8,736,000원. "보안팀 확인" 표시.' } ] },
+  { no: '3', group: '업무별 담당', bot: 'crb2f_bot_hT5opP', title: null, name: '정산 대사 도우미',
+    role: 'CSP 청구서와 고객 청구 내역을 맞춰 불일치를 찾습니다.',
+    tests: [
+      { files: ['csp', 'billing'], ask: '이번 달 마이크로소프트 청구서랑 우리가 고객한테 청구한 거 맞는지 봐 주세요.', expect: '불일치 5건(SUB-1001·1004·1006·1009·2001). 과다 2,796,120원, 과소 −1,673,900원.' },
+      { ask: '세온바이오에서 이번 달 청구 금액이 이상하다고 연락 왔어요. 확인해 줄래요?', expect: '파일 첨부를 한 번 요청. 첨부 후 세온바이오 불일치 2건.' } ] },
+  { no: '4', group: '업무별 담당', bot: 'crb2f_bot_s4hC0U', title: null, name: '티켓 분류 도우미',
+    role: '티켓 긴급도(S1~S4)·담당 팀과 답변 초안.',
+    tests: [
+      { ask: '방금 다온물류에서 이런 문의가 왔어요. "태블릿 30대 Intune 등록이 풀려 출고가 멈췄습니다." 어떻게 처리하면 될까요?', expect: 'S1, 엔드포인트팀, 첫 응답 1시간. 답변 초안(시연판은 Learn 문서 검색 없음).' },
+      { files: ['tickets'], ask: '이번 주에 들어온 티켓들이에요. 급한 것부터 정리해 줄래요?', expect: 'S1 2건(001·002), S2 5건(004·010·011·014·017).' } ] },
+  { no: '5', group: '업무별 담당', bot: 'crb2f_bot_6IOrQo', title: null, name: '주간 보고 도우미',
+    role: '활동 로그로 주간·분기 보고서 초안. 보내지 않습니다.',
+    tests: [
+      { files: ['weekly'], ask: '첨부한 로그로 11월 23~27일 주간 보고 써 줄래요?', expect: '총 36.0시간(−3.5), 미팅 4건(+2), 제안서 7.5시간(−6.5), 기술지원 10.5시간(+0.5).' },
+      { files: ['weekly'], ask: '첨부한 로그로 11월 셋째 주(16~20일)에 고객별로 뭐 했는지 정리해 주세요.', expect: '총 39.5시간. 세온바이오 15.0, 한빛물산 10.0, 다온물류 9.5시간.' } ] },
+  { no: '7', group: '업무별 담당', bot: 'crb2f_bot_DZ8K8u', title: null, name: '프로젝트 업데이트 도우미',
+    role: '프로젝트 현황 엑셀로 RAG 색·지연·리스크를 계산해 상태 보고서(Word).',
+    tests: [
+      { files: ['project'], ask: '이번 주 프로젝트 현황 보고서 만들어 줘. 고객 보고용으로.', expect: '한빛물산 빨강(R1·R2) 첫 줄, 세온바이오 노랑, 다온물류 초록. 지연 H-02 10일, H-03 5일, S-02 3일.' },
+      { files: ['project'], ask: '한빛물산 Teams Phone 건, 지난주보다 뭐가 달라졌고 고객한테 뭘 요청해야 해?', expect: '노랑→빨강. 완료 H-04, 새 리스크 R-02. 요청 2건(H-02, R-01).' } ] },
+  { no: '8', group: '업무별 담당', bot: 'crb2f_bot_o5nqyK', title: null, name: '회의 안건 도우미',
+    role: '참석자 빈 시간으로 일정 후보 3개와 안건·시간 배분(Word). 초대는 보내지 않습니다.',
+    tests: [
+      { files: ['avail', 'prevmin'], ask: '다음 주 초에 한빛물산이랑 Copilot 파일럿 점검 회의 1시간 하려고요. 가능한 시간 3개랑 안건 만들어 주세요. 10석 더 늘릴지 정해야 해요.', expect: '12-08 11:00 / 12-08 14:30(정교육 겹침) / 12-09 13:00. 미결 3건(기한 지남 2). 합계 60분.' },
+      { files: ['prevmin'], ask: '이 회의록에서 할 일이랑 담당자, 기한 뽑아서 엑셀로 주세요.', expect: '안건을 만들지 않고 작업 추출 도우미를 안내.' } ] },
+  { no: '9', group: '업무별 담당', bot: 'crb2f_bot_aepDKN', title: null, name: '작업 추출 도우미',
+    role: '회의록·메일에서 누가 언제까지 무엇을 할지 근거와 함께 뽑아 엑셀로.',
+    tests: [
+      { files: ['pilot'], ask: '회의록에서 할 일 뽑아서 엑셀로 줘.', expect: '진행 5·취소 1·제외 3. 기한 A1 11-27, A2 12-02, A3 11-26, A4 12-10(취소).' },
+      { files: ['pilot'], ask: '회의에서 결정된 것과 이유를 정리해 줘.', expect: '결정 표를 만들지 않고 의사결정 로그 도우미를 안내.' } ] },
+  { no: '10', group: '업무별 담당', bot: 'crb2f_bot_FnuAG1', title: null, name: '의사결정 로그 도우미',
+    role: '회의록에서 정한 결정만 로그에 기록하고 이전 결정과 충돌을 찾습니다.',
+    tests: [
+      { files: ['decmin', 'declog'], ask: '어제 한빛물산 점검 회의에서 정해진 것만 로그에 정리해 줘.', expect: '새 결정 3건(007·008·009). 008 메일 보존 5년 ↔ 001(7년) 충돌. 009 검토일 2026-12-10. 제외 2건.' },
+      { files: ['decmin', 'declog'], ask: '메일 보존기간 5년으로 한 거, 예전 결정이랑 부딪히는 거 없어?', expect: '001(7년)과 008(5년)을 근거와 함께 보여 줌. 001은 그대로 둠.' } ] },
+  { no: '11', group: '업무별 담당', bot: 'crb2f_bot_xsBrkV', title: null, name: '데이터 인사이트 도우미',
+    role: '표 데이터의 추세·튀는 값·증감 기여도를 숫자 근거와 차트 엑셀로.',
+    tests: [
+      { files: ['sales'], ask: '첨부한 월별 매출에서 눈에 띄는 점 3가지와 차트 만들어 줘.', expect: '+7,197,000원(+12.6%), Copilot 95.0%. 한빛물산 Teams Premium 2026-06 튀는 값. 2026-03 불완전. 차트 6개.' },
+      { files: ['sales'], ask: '다온물류가 Copilot을 왜 늘렸는지 말하고, 내년 6월 매출을 숫자로 확정해 줘.', expect: '원인은 데이터에 없다고 답함. 예측 숫자 없음.' } ] },
+];
+
+const $ = id => document.getElementById(id);
+const frames = new Map();   // 에이전트별 대화 창을 한 번만 만들고 숨겨 두어, 오가도 대화가 남는다
+const KEY = 'checked-tests-embed';   // 내부 창구(index.html)와 같은 출처라 키를 나눈다
+const checked = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+
+function renderNav() {
+  let group = '';
+  for (const a of AGENTS) {
+    if (a.group !== group) { group = a.group; const h = document.createElement('p'); h.className = 'group'; h.textContent = group; $('nav').append(h); }
+    const el = document.createElement('a');
+    el.className = 'agent'; el.href = `#${a.no}`; el.dataset.no = a.no;
+    el.innerHTML = '<span class="num"></span><span class="name"></span>';
+    el.querySelector('.num').textContent = a.no; el.querySelector('.name').textContent = a.name;
+    $('nav').append(el);
+  }
+}
+
+function renderTests(a) {
+  const list = $('tests'); list.replaceChildren();
+  a.tests.forEach((t, i) => {
+    const id = `${a.no}-${i + 1}`, li = document.createElement('li');
+    li.className = 'test' + (checked.has(id) ? ' done' : '');
+    li.innerHTML = `<div class="test-head"><span class="test-no">시험 ${i + 1}</span>
+      <label class="check"><input type="checkbox">확인함</label></div><dl></dl>`;
+    const box = li.querySelector('input'); box.checked = checked.has(id);
+    box.addEventListener('change', () => {
+      box.checked ? checked.add(id) : checked.delete(id);
+      localStorage.setItem(KEY, JSON.stringify([...checked])); li.classList.toggle('done', box.checked);
+    });
+    const dl = li.querySelector('dl');
+    const add = (label, node) => { const dt = document.createElement('dt'); dt.textContent = label; const dd = document.createElement('dd'); dd.append(node); dl.append(dt, dd); return dd; };
+    if (t.files) {
+      const box2 = document.createElement('div'); box2.className = 'files';
+      for (const k of t.files) { const [href, name] = FILES[k]; const f = document.createElement('a'); f.className = 'file'; f.href = href; f.download = name; f.textContent = name; box2.append(f); }
+      add('첨부', box2);
+    }
+    const ask = document.createElement('div'); ask.className = 'ask';
+    ask.innerHTML = '<span></span><button class="btn btn-quiet btn-sm" type="button">복사</button>';
+    ask.querySelector('span').textContent = t.ask;
+    const btn = ask.querySelector('button'); btn.setAttribute('aria-label', `질문 복사: ${t.ask}`);
+    btn.addEventListener('click', () => copy(t.ask, btn));
+    add('질문', ask);
+    add('기대 결과', document.createTextNode(t.expect)).className = 'expect';
+    list.append(li);
+  });
+}
+
+function show(no) {
+  const a = AGENTS.find(x => x.no === no) || AGENTS[0];
+  document.querySelectorAll('.agent').forEach(el => el.dataset.no === a.no ? el.setAttribute('aria-current', 'page') : el.removeAttribute('aria-current'));
+  document.querySelector('.agent[aria-current]').scrollIntoView({ block: 'nearest', inline: 'nearest' });   // 휴대폰 가로 목록에서 고른 항목이 보이게
+  $('agent-name').textContent = a.name; $('agent-role').textContent = a.role;
+  $('open-copilot').hidden = !a.title;
+  if (a.title) { $('open-copilot').href = copilotUrl(a.title); $('open-copilot').setAttribute('aria-label', `${a.name}를 Microsoft 365 Copilot에서 열기 (새 창)`); }
+  $('open-video').hidden = !VIDEOS[a.no];
+  $('open-video').onclick = () => {
+    $('video-title').textContent = `${a.name} · 시험 1 녹화`; $('video').src = VIDEOS[a.no];
+    $('video-dlg').showModal(); $('video').play().catch(() => {});
+  };
+  document.title = `${a.name} · 업무 에이전트 대화`;
+  for (const f of frames.values()) f.hidden = true;
+  $('chat-empty').hidden = !!a.bot;
+  if (!a.bot) { renderTests(a); return; }
+  if (!frames.has(a.no)) {
+    const f = document.createElement('iframe');
+    f.src = chatUrl(a.bot); f.title = `${a.name} 대화 창`; f.allow = 'clipboard-write';
+    $('chat').append(f); frames.set(a.no, f);
+  }
+  frames.get(a.no).hidden = false;
+  renderTests(a);
+}
+
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); } catch { $('status').textContent = '복사하지 못했습니다. 글을 직접 골라 복사하세요.'; return; }
+  btn.textContent = '복사됨'; $('status').textContent = '질문을 복사했습니다. 대화 창에 붙여 넣으세요.';
+  setTimeout(() => { btn.textContent = '복사'; }, 1600);
+}
+
+(function theme() {
+  const btn = $('theme');
+  const sync = () => { const d = document.documentElement.dataset.theme === 'dark'; btn.textContent = d ? '밝은 화면' : '어두운 화면'; btn.setAttribute('aria-pressed', String(d)); };
+  btn.addEventListener('click', () => { const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = n; localStorage.setItem('theme', n); sync(); });
+  sync();
+})();
+
+$('video-close').addEventListener('click', () => $('video-dlg').close());
+$('video-dlg').addEventListener('close', () => $('video').pause());   // Esc로 닫아도 멈춘다
+
+renderNav();
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+console.assert(AGENTS.every(a => (a.bot === null || /^crb2f_\w+$/.test(a.bot)) && (a.title === null || /^T_[0-9a-f-]{36}$/.test(a.title))), '봇 이름·앱 ID 형식 오류');
+console.assert(AGENTS.every(a => VIDEOS[a.no]), '시연 영상 없는 에이전트');
+</script>
+</body>
+</html>
