@@ -64,6 +64,8 @@ a { color: var(--accent); }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s2) var(--s6); background: var(--surface); border-bottom: 1px solid var(--divider); }
 .brand { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
 .brand-sub { font-size: 13px; font-weight: 500; color: var(--ink-muted); margin-left: var(--s2); }
+.made-with { display: flex; align-items: center; gap: var(--s2); margin-right: auto; padding-left: var(--s4); border-left: 1px solid var(--divider); font-size: 13px; font-weight: 600; color: var(--ink-secondary); white-space: nowrap; }   /* 제품 아이콘은 제품 이름 옆에만 둔다(licenses/Microsoft-Power-Platform-icons.txt) */
+.made-with img { flex: none; }
 .chat-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s6); text-align: center; color: var(--ink-muted); font-size: 14px; background: var(--surface); }
 .chat-empty[hidden] { display: none; }
 .work { display: grid; grid-template-columns: 280px minmax(0, 1fr) 360px; min-height: 0; }
@@ -121,7 +123,10 @@ a { color: var(--accent); }
   .chat { min-height: 70dvh; }
 }
 @media (max-width: 767px) {
-  .topbar { padding: var(--s2) var(--s4); }
+  .topbar { padding: var(--s2) var(--s4); flex-wrap: wrap; row-gap: var(--s1); }
+  .brand { flex: 1; min-width: 0; }   /* 이름과 화면 전환 단추는 첫 줄에, 제품 표시는 둘째 줄에 */
+  .brand-sub { display: block; margin-left: 0; }
+  .made-with { order: 3; flex-basis: 100%; padding-left: 0; border-left: 0; }
   .work { grid-template-columns: 1fr; }
   .agents { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--divider); padding: var(--s2) var(--s3); }
   .group { display: none; }
@@ -137,6 +142,7 @@ a { color: var(--accent); }
 <div class="app">
   <header class="topbar">
     <p class="brand">업무 에이전트 시연 <span class="brand-sub">외부용 · 로그인 없음</span></p>
+    <p class="made-with"><img src="icons/copilot-studio.svg" alt="" width="22" height="22"><span>Microsoft Copilot Studio로 만든 데모</span></p>
     <button class="btn btn-quiet" id="theme" type="button" aria-pressed="false">어두운 화면</button>
   </header>
   <div class="work">

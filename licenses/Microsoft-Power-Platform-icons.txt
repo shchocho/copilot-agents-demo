@@ -1,0 +1,14 @@
+icons/copilot-studio.svg
+
+Microsoft Copilot Studio 제품 아이콘. Microsoft가 배포하는 Power Platform 아이콘 묶음
+(Power-Platform-icons-scalable.zip)의 CopilotStudio_scalable.svg를 고치지 않고 그대로 넣었다.
+
+출처: https://learn.microsoft.com/en-us/power-platform/guidance/icons
+받은 날: 2026-12-09
+
+쓰는 조건(위 페이지와 묶음 안의 안내 문서 기준, 우리말 요약):
+- 도표·교육 자료·문서에서 Microsoft 제품을 가리킬 때만 쓴다.
+- 자르기·뒤집기·돌리기·모양 바꾸기를 하지 않는다.
+- 아이콘 가까이에 제품의 전체 이름(Microsoft Copilot Studio)을 적는다.
+- 이 사이트나 에이전트를 대표하는 표시(로고·파비콘)로 쓰지 않는다.
+- 그 밖의 권리는 Microsoft에 있다. Copilot Studio는 Microsoft의 상표다.
