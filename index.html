@@ -66,6 +66,10 @@ a { color: var(--accent); }
 .brand-sub { font-size: 13px; font-weight: 500; color: var(--ink-muted); margin-left: var(--s2); }
 .made-with { display: flex; align-items: center; gap: var(--s2); margin-right: auto; padding-left: var(--s4); border-left: 1px solid var(--divider); font-size: 13px; font-weight: 600; color: var(--ink-secondary); white-space: nowrap; }   /* 제품 아이콘은 제품 이름 옆에만 둔다(licenses/Microsoft-Power-Platform-icons.txt) */
 .made-with img { flex: none; }
+.made-with .co { display: block; width: auto; height: 20px; }   /* 회사 로고(홈페이지 머리줄 파일, 122×40을 절반으로) */
+.made-with .co-dark, [data-theme="dark"] .made-with .co-light { display: none; }
+[data-theme="dark"] .made-with .co-dark { display: block; }
+.made-with .sep { flex: none; width: 1px; height: 16px; background: var(--border); }
 .chat-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s6); text-align: center; color: var(--ink-muted); font-size: 14px; background: var(--surface); }
 .chat-empty[hidden] { display: none; }
 .work { display: grid; grid-template-columns: 280px minmax(0, 1fr) 360px; min-height: 0; }
@@ -242,6 +246,14 @@ a { color: var(--accent); }
   background: var(--dot) 0 60% / 7px 7px no-repeat, var(--dot) 13px 60% / 7px 7px no-repeat, var(--dot) 26px 60% / 7px 7px no-repeat; animation: wc-dots 1.2s ease-in-out infinite; }
 @keyframes wc-dots { 0%, 60%, 100% { background-position: 0 60%, 13px 60%, 26px 60%; } 15% { background-position: 0 25%, 13px 60%, 26px 60%; } 30% { background-position: 0 60%, 13px 25%, 26px 60%; } 45% { background-position: 0 60%, 13px 60%, 26px 25%; } }
 
+/* 진행 상태: 질문을 보낸 뒤 답이 올 때까지 입력창 바로 위에 한 줄(글은 스크립트가 --status로 넘긴다). 이때는 Web Chat의 점 세 개를 숨긴다 */
+.chat .wc.busy .webchat__send-box::before { content: var(--status); display: block; box-sizing: border-box; max-width: var(--col); margin: 0 auto var(--s2); padding: 0 var(--s2) 0 calc(var(--s2) + 40px);
+  font: 500 13px/24px var(--font-sans); color: var(--ink-secondary); font-variant-numeric: tabular-nums; text-wrap: pretty;
+  --dot: radial-gradient(circle closest-side, var(--accent) 92%, transparent);
+  background: var(--dot) 12px 9px / 6px 6px no-repeat, var(--dot) 23px 9px / 6px 6px no-repeat, var(--dot) 34px 9px / 6px 6px no-repeat; animation: wc-busy 1.2s ease-in-out infinite; }
+@keyframes wc-busy { 0%, 60%, 100% { background-position: 12px 9px, 23px 9px, 34px 9px; } 15% { background-position: 12px 4px, 23px 9px, 34px 9px; } 30% { background-position: 12px 9px, 23px 4px, 34px 9px; } 45% { background-position: 12px 9px, 23px 9px, 34px 4px; } }
+.chat .wc.busy div:has(> .webchat__typing-indicator) { display: none; }
+
 /* 위로 올려 읽는 중에 새 글이 오면 뜨는 단추 */
 .chat .wc .webchat__scroll-to-end-button:not(.webchat__scroll-to-end-button--rtl) { right: auto; }
 .chat .wc .webchat__scroll-to-end-button { bottom: var(--s3); left: 50%; translate: -50% 0; padding: var(--s2) var(--s4); border: 1px solid var(--divider); border-radius: var(--r-full);
@@ -266,7 +278,7 @@ a { color: var(--accent); }
 .wc-chip .needs::before { content: ""; width: 12px; height: 12px; background: currentColor; mask: var(--i-clip) center / contain no-repeat; -webkit-mask: var(--i-clip) center / contain no-repeat; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wc.live .webchat__basic-transcript__activity, .chat .wc .webchat__typing-indicator { animation: none; }
+  .wc.live .webchat__basic-transcript__activity, .chat .wc .webchat__typing-indicator, .chat .wc.busy .webchat__send-box::before { animation: none; }
   .chat .wc .webchat__send-button:active, .wc-chip:active { transform: none; }
 }
 @media (max-width: 767px) {
@@ -281,7 +293,7 @@ a { color: var(--accent); }
 <div class="app">
   <header class="topbar">
     <p class="brand">업무 에이전트 시연 <span class="brand-sub">외부용 · 로그인 없음</span></p>
-    <p class="made-with"><img src="icons/copilot-studio.svg" alt="" width="22" height="22"><span>Microsoft Copilot Studio로 만든 데모</span></p>
+    <p class="made-with"><img class="co co-light" src="icons/spin-logo.png" alt="S.Pin Technology" width="61" height="20"><img class="co co-dark" src="icons/spin-logo-white.png" alt="S.Pin Technology" width="61" height="20"><span class="sep" aria-hidden="true"></span><img src="icons/copilot-studio.svg" alt="" width="22" height="22"><span>Microsoft Copilot Studio로 만든 데모</span></p>
     <button class="btn btn-quiet" id="theme" type="button" aria-pressed="false">어두운 화면</button>
   </header>
   <div class="work">
@@ -454,6 +466,7 @@ function renderTests(a) {
 
 // 토큰은 1시간짜리이고 Web Chat이 15분마다 스스로 새로 고친다(토큰으로 연결하면 refreshTokenLoop).
 const TOKEN_URL = 'https://copilot-demo-token.shspace.workers.dev/token';
+const STEPS = { sent: '질문을 보내는 중', work: '답을 만들고 있습니다', next: '다음 단계를 진행하고 있습니다', send: '답을 보내고 있습니다' };   // 진행 상태 줄의 단계
 
 // 색·글꼴은 페이지 토큰(var(--…))을 그대로 넘긴다. 그래서 어두운 화면도 토큰만으로 바뀐다.
 const STYLE = {
@@ -490,8 +503,32 @@ async function mountChat(el, a) {
     el.replaceChildren(f);
     return;
   }
-  el.end = () => line.end();   // [새 대화]로 버릴 때 연결을 닫는다
+  // 진행 상태: 보낸 순간부터 Copilot Studio의 차례 끝 신호(event "turn.complete")까지 입력창 위에 단계와 경과 시간을 띄운다.
+  // 2026-12-10 관찰: 보냄 → typing 1번 → (중간 메모 message) → 답 message·파일 message → turn.complete. 도구 이름을 알려 주는 신호는 없다.
+  const busy = { t0: 0, timer: 0, label: '', files: false };
+  const paint = () => {
+    const s = Math.round((Date.now() - busy.t0) / 1000), m = Math.floor(s / 60);
+    if (s >= 600) return done('응답이 멈춘 것 같습니다. [새 대화]로 다시 해 보세요.');   // 차례 끝 신호를 끝내 못 받았을 때
+    const hint = s >= 240 ? ' · 너무 오래 걸리면 [새 대화]로 다시 해 보세요' : busy.files && s >= 15 && busy.label === STEPS.work ? ' · 파일을 분석하면 1~2분 걸릴 수 있어요' : '';
+    el.style.setProperty('--status', JSON.stringify(`${busy.label} · ${m ? `${m}분 ${s % 60}초` : `${s}초`}${hint}`));
+  };
+  const step = label => { busy.label = label; paint(); };
+  const done = note => { clearInterval(busy.timer); busy.timer = 0; el.classList.remove('busy'); if (note) $('status').textContent = note; };
+  const progress = act => {
+    if (act.from?.role === 'user' || !busy.timer) return;
+    if (act.type === 'event' && act.name === 'turn.complete') return done('답을 다 받았습니다.');
+    if (act.type === 'typing' && busy.label === STEPS.sent) return step(STEPS.work);
+    if (act.type === 'message') step(act.attachments?.length || act.text?.length > 200 ? STEPS.send : STEPS.next);   // 짧은 글만 온 것 = 중간 메모, 일은 계속된다
+  };
+  el.end = () => { done(); line.end(); };   // [새 대화]로 버릴 때 연결을 닫는다
   const store = WebChat.createStore({}, () => next => action => {
+    if (action.type === 'DIRECT_LINE/POST_ACTIVITY' && action.payload.activity.type === 'message') {
+      clearInterval(busy.timer); busy.t0 = Date.now(); busy.timer = setInterval(paint, 1000); busy.files = !!action.payload.activity.attachments?.length;
+      el.classList.add('busy'); step(STEPS.sent); $('status').textContent = '질문을 보냈습니다. 에이전트가 답을 만드는 동안 입력창 위에 진행 상태가 보입니다.';
+    }
+    if (action.type === 'DIRECT_LINE/POST_ACTIVITY_FULFILLED' && busy.label === STEPS.sent) step(STEPS.work);
+    if (action.type === 'DIRECT_LINE/POST_ACTIVITY_REJECTED') done('보내지 못했습니다. 다시 보내 주세요.');
+    if (action.type === 'DIRECT_LINE/INCOMING_ACTIVITY') progress(action.payload.activity);
     if (action.type === 'DIRECT_LINE/CONNECT_FULFILLED') setTimeout(() => el.classList.add('live'), 600);   // 처음 그릴 때는 움직이지 않고, 그 뒤에 온 글만 움직인다
     if (action.type === 'DIRECT_LINE/POST_ACTIVITY') start.hidden = true;   // 직접 입력해 보내도 빈 화면을 걷는다
     if (action.type === 'WEB_CHAT/SET_SEND_BOX_ATTACHMENTS') {   // 붙인 파일 이름을 입력창 이름표로 보여 준다(CSS가 --files를 읽는다)
