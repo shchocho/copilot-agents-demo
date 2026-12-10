@@ -21,7 +21,7 @@
   --canvas: #f5f4f0; --surface: #ffffff; --surface-sunken: #ebeae5;
   --ink: #121211; --ink-secondary: #47463f; --ink-muted: #696862;
   --border: #8f8d86; --divider: #e2e0da;
-  --primary: #121211; --primary-hover: #34332f; --on-primary: #ffffff;
+  --primary: #121211; --primary-hover: #34332f; --on-primary: #ffffff; --secondary: #e9e7e1;
   --accent: #2a44c6; --accent-subtle: #e7eafb; --focus: var(--accent);
   --success: #08676f; --warning: #875200; --warning-subtle: #faefd7;
 }
@@ -29,7 +29,7 @@
   --canvas: #0e0e0d; --surface: #161615; --surface-sunken: #080808;
   --ink: #edece8; --ink-secondary: #bebcb5; --ink-muted: #96948d;
   --border: #6f6d67; --divider: #2a2927;
-  --primary: #edece8; --primary-hover: #d6d4ce; --on-primary: #121211;
+  --primary: #edece8; --primary-hover: #d6d4ce; --on-primary: #121211; --secondary: #272624;
   --accent: #8ea0ff; --accent-subtle: #1c2142; --focus: var(--accent);
   --success: #5fc3c9; --warning: #f0b45a; --warning-subtle: #2e2412;
 }
@@ -82,12 +82,14 @@ a { color: var(--accent); }
 
 .main { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s5) var(--s6); min-width: 0; min-height: 0; }
 .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s4); }
+.head-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .head h1 { font-size: 21px; line-height: 1.36; font-weight: 600; letter-spacing: -0.008em; }
 .role { color: var(--ink-secondary); font-size: 15px; }
 .chat { position: relative; flex: 1; min-height: 480px; background: var(--surface); border: 1px solid var(--divider); border-radius: var(--r-lg); overflow: hidden; }
 .chat-wait { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s6); text-align: center; color: var(--ink-muted); font-size: 14px; }
 .chat iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--surface); }
-.chat iframe[hidden] { display: none; }
+.chat .wc { position: absolute; inset: 0; background: var(--surface); }
+.chat .wc[hidden] { display: none; }
 .help { display: flex; gap: var(--s2); align-items: baseline; font-size: 13px; color: var(--ink-secondary); }
 .tag { flex: none; font-size: 12px; font-weight: 600; line-height: 1.6; padding: 0 var(--s2); border-radius: var(--r-full); background: var(--warning-subtle); color: var(--warning); }
 
@@ -136,6 +138,143 @@ a { color: var(--accent); }
   .tests-pane { grid-column: 1; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .btn:active { transform: none; } }
+
+/* 대화 창: Bot Framework Web Chat 4.18의 고정 클래스(webchat__…)에 페이지 토큰을 입힌다.
+   색·글꼴 기본값은 아래 스크립트의 STYLE(styleOptions)로 넘기고, 여기서는 styleOptions로 안 되는 모양만 다룬다. */
+/* 위 토큰 묶음에 없는 것만 tokens.css 값 그대로 더한다 */
+:root, [data-theme="light"] { --success-subtle: #e0f0f0; --danger: #b3261e; --danger-subtle: #fbe7e4; --shadow-2: 0 12px 32px -12px rgba(18, 18, 17, 0.2), 0 2px 6px rgba(18, 18, 17, 0.06); }
+[data-theme="dark"] { --success-subtle: #0f2627; --danger: #ff8f80; --danger-subtle: #331714; --shadow-2: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.wc { --col: 760px; font-size: 15px; line-height: 1.7;
+  --i-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5 12 5l6.5 6.5'/%3E%3C/svg%3E");
+  --i-clip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48'/%3E%3C/svg%3E");
+  --i-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M6.5 10.5 12 16l5.5-5.5M5 20h14'/%3E%3C/svg%3E"); }
+.wc ::selection { background: var(--accent-subtle); color: var(--ink); }
+
+/* 글 기둥: 넓은 화면에서도 읽기 좋은 폭으로 가운데에 둔다 */
+.chat .wc .webchat__basic-transcript__scrollable { scrollbar-width: thin; scrollbar-color: var(--divider) transparent; }
+.chat .wc .webchat__basic-transcript__transcript { box-sizing: border-box; width: 100%; max-width: var(--col); margin-inline: auto; padding: var(--s5) var(--s2) var(--s4); }
+.chat .wc .webchat__basic-transcript__activity-body { padding-block: var(--s2); }
+.wc.live .webchat__basic-transcript__activity { animation: wc-in 220ms cubic-bezier(0.16, 1, 0.3, 1); }   /* 새로 온 글만 살짝 올라온다 */
+@keyframes wc-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* 사용자 질문: 둥근 말풍선(보낸 쪽 모서리만 작게) */
+.chat .wc .webchat__bubble--from-user .webchat__bubble__content { border-radius: var(--r-xl) var(--r-xl) 6px var(--r-xl) !important; padding: 2px var(--s2); }
+.chat .wc .webchat__bubble:not(.webchat__bubble--from-user) .webchat__text-content { padding-block: 2px; padding-inline: 0 var(--s3); }
+
+/* 답 본문(마크다운). 페이지가 목록·문단 여백을 0으로 지워 두어 여기서 되살린다 */
+.chat .wc .webchat__bubble .webchat__bubble__content, .chat .wc .webchat__text-content, .chat .wc .webchat__render-markdown { word-break: keep-all; overflow-wrap: anywhere; }   /* 한글은 낱말 단위로, 긴 영문·주소만 끊는다 */
+.chat .wc .webchat__render-markdown p { margin: 0 0 var(--s3); }
+.chat .wc .webchat__render-markdown > :last-child { margin-bottom: 0; }
+.chat .wc .webchat__render-markdown strong { font-weight: 600; }
+.chat .wc .webchat__render-markdown p:has(> strong:first-child):not(:first-child) { margin-top: var(--s5); margin-bottom: var(--s2); }   /* 굵은 글로 시작하는 줄 = 소제목 */
+.chat .wc .webchat__render-markdown ul, .chat .wc .webchat__render-markdown ol { margin: 0 0 var(--s3); padding-left: 1.25em; }
+.chat .wc .webchat__render-markdown ul { list-style: disc; }
+.chat .wc .webchat__render-markdown ol { list-style: decimal; }
+.chat .wc .webchat__render-markdown ul ul { list-style: "– "; margin: var(--s1) 0 0; }
+.chat .wc .webchat__render-markdown li { margin: var(--s1) 0; padding-left: 2px; }
+.chat .wc .webchat__render-markdown li::marker { color: var(--ink-muted); }
+.chat .wc .webchat__render-markdown a { color: var(--accent); text-underline-offset: 3px; }
+.chat .wc .webchat__render-markdown code { font: 500 13px/1.5 var(--font-mono); background: var(--surface-sunken); padding: 1px 5px; border-radius: 4px; }
+.chat .wc .webchat__render-markdown table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 0 0 var(--s3); font-size: 14px; font-variant-numeric: tabular-nums; }
+.chat .wc .webchat__render-markdown th { text-align: left; font-size: 13px; font-weight: 600; color: var(--ink-secondary); padding: var(--s2) var(--s8) var(--s2) 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.chat .wc .webchat__render-markdown td { padding: var(--s2) var(--s8) var(--s2) 0; border-bottom: 1px solid var(--divider); vertical-align: top; }
+.chat .wc .webchat__render-markdown tr:last-child td { border-bottom: 0; }
+.chat .wc .webchat__render-markdown th:last-child, .chat .wc .webchat__render-markdown td:last-child { padding-right: 0; }
+
+/* 받은·보낸 파일: [종류] 이름 … 내려받기 */
+.chat .wc .webchat__fileContent { padding: 0; }
+.chat .wc .webchat__fileContent__buttonLink { display: flex; align-items: center; gap: var(--s3); min-height: 48px; min-width: 300px; padding: var(--s2) var(--s3) var(--s2) var(--s2); border: 1px solid var(--divider); border-radius: var(--r-lg);
+  background: var(--surface); color: var(--ink); text-decoration: none; transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease); }
+.chat .wc .webchat__fileContent__buttonLink:hover { background: var(--canvas); border-color: var(--border); }
+.chat .wc .webchat__fileContent__buttonLink::before { content: "파일"; flex: none; display: grid; place-items: center; width: 44px; height: 32px; border-radius: var(--r-md); background: var(--surface-sunken);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.03em; color: var(--ink-secondary); }
+.chat .wc .webchat__fileContent__buttonLink[download$=".xlsx" i]::before { content: "XLSX"; background: var(--success-subtle); color: var(--success); }
+.chat .wc .webchat__fileContent__buttonLink[download$=".csv" i]::before { content: "CSV"; background: var(--success-subtle); color: var(--success); }
+.chat .wc .webchat__fileContent__buttonLink[download$=".docx" i]::before { content: "DOCX"; background: var(--accent-subtle); color: var(--accent); }
+.chat .wc .webchat__fileContent__buttonLink[download$=".txt" i]::before { content: "TXT"; }
+.chat .wc .webchat__fileContent__buttonLink[download$=".pdf" i]::before { content: "PDF"; background: var(--danger-subtle); color: var(--danger); }
+.chat .wc .webchat__fileContent__badge { flex: 1; min-width: 0; padding: 0; }
+.chat .wc .webchat__fileContent__fileName { font-size: 14px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.chat .wc .webchat__fileContent__downloadIcon { display: none; }
+.chat .wc .webchat__fileContent__buttonLink::after { content: ""; flex: none; width: 18px; height: 18px; background: var(--ink-secondary); mask: var(--i-down) center / contain no-repeat; -webkit-mask: var(--i-down) center / contain no-repeat; }
+.chat .wc .webchat__stacked-layout__attachment-row { margin-top: var(--s2); }
+/* 내가 보낸 파일: 말풍선 안에 클립 + 이름 + 크기 */
+.chat .wc .webchat__stacked-layout--from-user .webchat__stacked-layout__attachment { width: auto; }   /* 내용만큼만, 오른쪽에 붙는다 */
+.chat .wc .webchat__stacked-layout__attachment-row .webchat__bubble--from-user .webchat__bubble__content { border-radius: var(--r-lg) !important; padding: 0; }
+.chat .wc .webchat__bubble--from-user .webchat__fileContent { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s4) var(--s2) var(--s3); }
+.chat .wc .webchat__bubble--from-user .webchat__fileContent::before { content: ""; flex: none; width: 18px; height: 18px; background: var(--ink-secondary); mask: var(--i-clip) center / contain no-repeat; -webkit-mask: var(--i-clip) center / contain no-repeat; }
+.chat .wc .webchat__fileContent__size { font-size: 12px; line-height: 1.5; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+/* 시각 표시 */
+.chat .wc .webchat__activity-status { font-size: 12px; margin-top: var(--s1); }
+
+/* 입력창: 둥글게 떠 있는 한 덩어리. 여러 줄로 늘어난다. 보내기는 주 행동(잉크) */
+.chat .wc .webchat__send-box { padding: 0 var(--s4) var(--s4); }
+.chat .wc .webchat__send-box__main { max-width: var(--col); margin-inline: auto; padding: 6px; gap: var(--s1); align-items: flex-end; border: 1px solid var(--border); border-radius: 26px; background: var(--surface);
+  box-shadow: var(--shadow-2); transition: border-color var(--fast) var(--ease); }
+.chat .wc .webchat__send-box__main:has(textarea:focus-visible) { border-color: var(--focus); outline: 1px solid var(--focus); }   /* 테두리 1 + 바깥선 1 = 2px 고리 하나 */
+.chat .wc .webchat__send-box-text-box { align-self: center; padding: 0; }
+.chat .wc .webchat__auto-resize-textarea .webchat__auto-resize-textarea__textarea, .chat .wc .webchat__auto-resize-textarea .webchat__auto-resize-textarea__doppelganger { font: 15px/1.6 var(--font-sans); outline: none; padding: var(--s2) var(--s1); }
+.chat .wc .webchat__auto-resize-textarea__textarea { caret-color: var(--accent); scrollbar-width: thin; scrollbar-color: var(--divider) transparent; }
+.chat .wc .webchat__send-box__main .webchat__send-box__button { flex: none; align-self: flex-end; width: 40px; height: 40px; border-radius: var(--r-full); }
+/* 붙인 파일 이름표: 입력창 안 윗줄(이름은 스크립트가 --files로 넘긴다) */
+.chat .wc.has-files .webchat__send-box__main { flex-wrap: wrap; }
+.chat .wc.has-files .webchat__send-box__main::before { content: var(--files); order: -2; max-width: calc(100% - 12px); margin: 2px 4px 4px 6px; padding: 2px var(--s3); border-radius: var(--r-full);
+  background: var(--accent-subtle); color: var(--accent); font: 600 13px/1.7 var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat .wc.has-files .webchat__send-box__main::after { content: ""; order: -1; flex: 0 0 100%; height: 0; }   /* 이름표 다음에서 줄을 바꾼다 */
+.chat .wc.has-files .webchat__send-box-text-box { flex: 1 1 0; min-width: 0; }
+.chat .wc.has-files .webchat__upload-button .webchat__icon-button::after { background: var(--accent); }
+.chat .wc .webchat__send-box__button .webchat__icon-button__shade { inset: 0; border-radius: var(--r-full); }
+.chat .wc .webchat__icon-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-full); }
+.chat .wc .webchat__icon-button__keyboard-focus-indicator { display: none; }
+.chat .wc .webchat__attachment-icon__icon, .chat .wc .webchat__send-icon { display: none; }
+.chat .wc .webchat__upload-button .webchat__icon-button::after, .chat .wc .webchat__send-button::after { content: ""; position: relative; width: 20px; height: 20px; background: var(--ink-secondary);
+  mask: var(--i-clip) center / contain no-repeat; -webkit-mask: var(--i-clip) center / contain no-repeat; }
+.chat .wc .webchat__upload-button .webchat__icon-button:hover::after { background: var(--ink); }
+.chat .wc .webchat__send-button .webchat__icon-button__shade { background: var(--primary); }
+.chat .wc .webchat__send-button:hover .webchat__icon-button__shade { background: var(--primary-hover); }
+.chat .wc .webchat__send-button::after { background: var(--on-primary); mask-image: var(--i-up); -webkit-mask-image: var(--i-up); }
+.chat .wc .webchat__send-button:active { transform: scale(0.96); }
+
+/* 입력 중 표시: 점 세 개가 차례로 튄다(요소 하나, 배경 세 겹) */
+.chat .wc div:has(> .webchat__typing-indicator) { box-sizing: border-box; width: 100%; max-width: var(--col); margin-inline: auto; padding: 0 var(--s2) var(--s3); }
+.chat .wc .webchat__typing-indicator { --dot: radial-gradient(circle closest-side, var(--ink-muted) 92%, transparent); width: 34px; height: 24px; margin-left: 20px;
+  background: var(--dot) 0 60% / 7px 7px no-repeat, var(--dot) 13px 60% / 7px 7px no-repeat, var(--dot) 26px 60% / 7px 7px no-repeat; animation: wc-dots 1.2s ease-in-out infinite; }
+@keyframes wc-dots { 0%, 60%, 100% { background-position: 0 60%, 13px 60%, 26px 60%; } 15% { background-position: 0 25%, 13px 60%, 26px 60%; } 30% { background-position: 0 60%, 13px 25%, 26px 60%; } 45% { background-position: 0 60%, 13px 60%, 26px 25%; } }
+
+/* 위로 올려 읽는 중에 새 글이 오면 뜨는 단추 */
+.chat .wc .webchat__scroll-to-end-button:not(.webchat__scroll-to-end-button--rtl) { right: auto; }
+.chat .wc .webchat__scroll-to-end-button { bottom: var(--s3); left: 50%; translate: -50% 0; padding: var(--s2) var(--s4); border: 1px solid var(--divider); border-radius: var(--r-full);
+  background: var(--surface); color: var(--ink); font: 600 13px/1.4 var(--font-sans); box-shadow: var(--shadow-2); cursor: pointer; }
+.chat .wc .webchat__scroll-to-end-button:hover { background: var(--canvas); }
+.chat .wc .webchat__scroll-to-end-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* 빈 화면: 예시 질문으로 시작 */
+.wc-host { position: absolute; inset: 0; }
+.wc-start { position: absolute; z-index: 1; inset: 0 0 96px; display: grid; place-content: center; justify-items: center; gap: var(--s5); padding: var(--s6) var(--s4); overflow-y: auto; }
+.wc-start[hidden], .wc.has-files .wc-start, .wc:has(.webchat__send-box textarea:not(:placeholder-shown)) .wc-start { display: none; }   /* 쓰기 시작하면 비켜 준다(입력창이 커져도 안 겹치게) */
+.wc-start img { margin-bottom: calc(var(--s2) * -1); }
+.wc-start h2 { font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -0.015em; text-align: center; text-wrap: balance; }
+.wc-start p { margin-top: calc(var(--s3) * -1); font-size: 14px; color: var(--ink-muted); text-align: center; }
+.wc-start ul { display: grid; gap: var(--s2); width: min(560px, 100%); }
+.wc-chip { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 52px; padding: var(--s3) var(--s4); border: 1px solid var(--divider); border-radius: var(--r-xl); background: var(--surface);
+  color: var(--ink); font: 500 14px/1.5 var(--font-sans); text-align: left; cursor: pointer; transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease); }
+.wc-chip:hover { background: var(--canvas); border-color: var(--border); }
+.wc-chip:active { transform: scale(0.99); }
+.wc-chip span:first-child { flex: 1; }
+.wc-chip .needs { flex: none; display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); border-radius: var(--r-full); background: var(--accent-subtle); color: var(--accent); font-size: 12px; font-weight: 600; line-height: 1.8; }
+.wc-chip .needs::before { content: ""; width: 12px; height: 12px; background: currentColor; mask: var(--i-clip) center / contain no-repeat; -webkit-mask: var(--i-clip) center / contain no-repeat; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wc.live .webchat__basic-transcript__activity, .chat .wc .webchat__typing-indicator { animation: none; }
+  .chat .wc .webchat__send-button:active, .wc-chip:active { transform: none; }
+}
+@media (max-width: 767px) {
+  .chat .wc .webchat__fileContent__buttonLink { min-width: 0; }
+  .chat .wc .webchat__send-box { padding: 0 var(--s2) var(--s2); }
+  .wc-start h2 { font-size: 20px; }
+  .wc-chip { flex-direction: column; align-items: flex-start; gap: var(--s2); }
+}
 </style>
 </head>
 <body>
@@ -154,8 +293,11 @@ a { color: var(--accent); }
           <h1 id="agent-name"></h1>
           <p class="role" id="agent-role"></p>
         </div>
-        <a class="btn btn-secondary" id="open-copilot" target="_blank" rel="noopener">Copilot에서 열기<span aria-hidden="true"> ↗</span></a>
-        <button class="btn btn-secondary" id="open-video" type="button" aria-haspopup="dialog" hidden>시연 영상</button>
+        <div class="head-actions">
+          <button class="btn btn-secondary" id="new-chat" type="button" hidden>새 대화</button>
+          <a class="btn btn-secondary" id="open-copilot" target="_blank" rel="noopener">Copilot에서 열기<span aria-hidden="true"> ↗</span></a>
+          <button class="btn btn-secondary" id="open-video" type="button" aria-haspopup="dialog" hidden>시연 영상</button>
+        </div>
       </div>
       <div class="chat" id="chat">
         <p class="chat-wait">대화 창을 여는 중입니다.</p>
@@ -167,7 +309,7 @@ a { color: var(--accent); }
     <aside class="tests-pane" aria-labelledby="tests-title">
       <div>
         <h2 id="tests-title">샘플 시험</h2>
-        <p class="sub">파일을 받아 대화 창에 첨부하고, 질문을 붙여 넣은 뒤 기대 결과와 비교하세요. 시험마다 새 대화로 하세요.</p>
+        <p class="sub">대화 창의 예시 질문을 누르면 샘플 파일까지 함께 보냅니다. 답을 기대 결과와 비교하고, 시험마다 [새 대화]로 시작하세요.</p>
       </div>
       <ol id="tests"></ol>
       <p class="sr-only" aria-live="polite" id="status"></p>
@@ -178,8 +320,9 @@ a { color: var(--accent); }
   <div class="dlg-head"><h2 id="video-title"></h2><button class="btn btn-quiet btn-sm" type="button" id="video-close">닫기</button></div>
   <video id="video" controls muted playsinline preload="none"></video>
 </dialog>
+<script src="https://cdn.botframework.com/botframework-webchat/4.18.0/webchat.js" integrity="sha384-YCF4860lf811lnrrIBL4pfZ+UqiNit+8lXEhSY3R+dSc+C1rg6UnEQR5avdOTbj0" crossorigin="anonymous"></script>
 <script>
-// 대화 창 = Copilot Studio "앱" 채널 삽입 주소. 대체 링크 = Teams + Microsoft 365 채널의 앱 ID(titleId).
+// 대화 창 = Bot Framework Web Chat, 토큰은 토큰 서버(token-worker)에서. 토큰을 못 받으면 Copilot Studio "앱" 채널 삽입 주소(iframe)로 연다. 대체 링크 = Teams + Microsoft 365 채널의 앱 ID(titleId).
 // shortcut: 에이전트·시험 데이터는 app.js와 같은 내용을 복사해 두었다(이 파일 하나만 옮겨도 동작하게). 두 페이지를 계속 쓰면 공용 data.js로 뺀다.
 const ENV = 'Default-58e00093-ef26-4457-91fc-3452b2e48e87';
 const chatUrl = bot => `https://copilotstudio.microsoft.com/environments/${ENV}/bots/${bot}/webchat?__version__=2&enableFileAttachment=true&cliAgent=true`;
@@ -309,6 +452,73 @@ function renderTests(a) {
   });
 }
 
+// 토큰은 1시간짜리이고 Web Chat이 15분마다 스스로 새로 고친다(토큰으로 연결하면 refreshTokenLoop).
+const TOKEN_URL = 'https://copilot-demo-token.shspace.workers.dev/token';
+
+// 색·글꼴은 페이지 토큰(var(--…))을 그대로 넘긴다. 그래서 어두운 화면도 토큰만으로 바뀐다.
+const STYLE = {
+  accent: 'var(--accent)', subtle: 'var(--ink-muted)', backgroundColor: 'transparent',
+  primaryFont: 'var(--font-sans)', monospaceFont: 'var(--font-mono)', fontSizeSmall: '13px',
+  rootHeight: '100%', rootWidth: '100%', paddingRegular: 12, paddingWide: 20,
+  // 에이전트 답: 말풍선·아바타 없이 본문처럼(긴 답·표가 많아서). 사용자 질문: 옅은 면의 둥근 말풍선.
+  bubbleBackground: 'transparent', bubbleBorderWidth: 0, bubbleBorderRadius: 0, bubbleTextColor: 'var(--ink)', bubbleMaxWidth: 720, bubbleMinHeight: 28,
+  bubbleFromUserBackground: 'var(--secondary)', bubbleFromUserBorderWidth: 0, bubbleFromUserBorderRadius: 20, bubbleFromUserTextColor: 'var(--ink)',
+  bubbleNubSize: 0, bubbleFromUserNubSize: 0,
+  timestampColor: 'var(--ink-muted)', groupTimestamp: 60000,
+  sendBoxBackground: 'transparent', sendBoxBorderTop: 0, sendBoxHeight: 40, sendBoxMaxHeight: 168, sendBoxTextWrap: true, sendBoxTextColor: 'var(--ink)', sendBoxPlaceholderColor: 'var(--ink-muted)',
+  sendBoxButtonShadeColor: 'transparent', sendBoxButtonShadeColorOnHover: 'var(--surface-sunken)', sendBoxButtonShadeColorOnActive: 'var(--surface-sunken)',
+  sendBoxButtonShadeColorOnFocus: 'transparent', sendBoxButtonShadeInset: 0,
+  transcriptActivityVisualKeyboardIndicatorColor: 'var(--focus)', transcriptVisualKeyboardIndicatorColor: 'var(--focus)',
+};
+
+async function mountChat(el, a) {
+  // 빈 화면(예시 질문)이 대화 창보다 앞에 오게 둔다. 그래야 Tab 순서가 보이는 순서와 같다.
+  const start = document.createElement('div'), host = document.createElement('div');
+  start.className = 'wc-start'; host.className = 'wc-host';
+  start.innerHTML = '<img src="icons/copilot-studio.svg" alt="" width="40" height="40"><h2></h2><p>Microsoft Copilot Studio 에이전트입니다. 예시 질문을 고르거나 아래에 직접 입력하세요.</p><ul></ul>';
+  start.querySelector('h2').textContent = `${a.name}에게 무엇을 맡길까요?`;
+  el.append(start, host);
+
+  let line;
+  try {
+    const { token } = await (await fetch(`${TOKEN_URL}?a=${a.no}`)).json();
+    if (!token) throw new Error('토큰 없음');
+    line = WebChat.createDirectLine({ token });
+  } catch {   // 토큰 서버가 막혔거나 이 에이전트 암호가 아직 없으면(한 파일 공유판은 출처가 없어 늘 이쪽) 예전 삽입 대화 창으로
+    const f = document.createElement('iframe');
+    f.src = chatUrl(a.bot); f.title = `${a.name} 대화 창`; f.allow = 'clipboard-write';
+    el.replaceChildren(f);
+    return;
+  }
+  el.end = () => line.end();   // [새 대화]로 버릴 때 연결을 닫는다
+  const store = WebChat.createStore({}, () => next => action => {
+    if (action.type === 'DIRECT_LINE/CONNECT_FULFILLED') setTimeout(() => el.classList.add('live'), 600);   // 처음 그릴 때는 움직이지 않고, 그 뒤에 온 글만 움직인다
+    if (action.type === 'DIRECT_LINE/POST_ACTIVITY') start.hidden = true;   // 직접 입력해 보내도 빈 화면을 걷는다
+    if (action.type === 'WEB_CHAT/SET_SEND_BOX_ATTACHMENTS') {   // 붙인 파일 이름을 입력창 이름표로 보여 준다(CSS가 --files를 읽는다)
+      const names = action.payload.attachments.map(f => f.blob.name);
+      el.classList.toggle('has-files', names.length > 0);
+      el.style.setProperty('--files', JSON.stringify(names.join(' · ')));
+    }
+    return next(action);
+  });
+  WebChat.renderWebChat({ directLine: line, store, locale: 'ko-KR', styleOptions: STYLE }, host);
+
+  // 예시 질문: 이 에이전트의 샘플 시험 질문을 한 번에 보낸다(파일이 필요한 질문은 샘플 파일도 같이 붙인다).
+  for (const t of a.tests) {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'wc-chip';
+    b.innerHTML = '<span></span>'; b.firstChild.textContent = t.ask;
+    if (t.files) { const n = document.createElement('span'); n.className = 'needs'; n.textContent = `샘플 파일 ${t.files.length}개`; b.append(n); }
+    b.addEventListener('click', async () => {
+      start.hidden = true;
+      const attachments = await Promise.all((t.files || []).map(async k => ({ blob: new File([await (await fetch(FILES[k][0])).blob()], FILES[k][1]) })));
+      store.dispatch({ type: 'WEB_CHAT/SEND_MESSAGE', payload: { text: t.ask, attachments } });   // 입력창으로 보낸 것과 같은 길로 보낸다
+      host.querySelector('textarea').focus();
+    });
+    li.append(b); start.querySelector('ul').append(li);
+  }
+}
+
 function show(no) {
   const a = AGENTS.find(x => x.no === no) || AGENTS[0];
   document.querySelectorAll('.agent').forEach(el => el.dataset.no === a.no ? el.setAttribute('aria-current', 'page') : el.removeAttribute('aria-current'));
@@ -324,11 +534,14 @@ function show(no) {
   document.title = `${a.name} · 업무 에이전트 대화`;
   for (const f of frames.values()) f.hidden = true;
   $('chat-empty').hidden = !!a.bot;
+  $('new-chat').hidden = !a.bot;
+  $('new-chat').onclick = () => { const f = frames.get(a.no); f.end?.(); f.remove(); frames.delete(a.no); show(a.no); $('status').textContent = '새 대화를 열었습니다.'; };
   if (!a.bot) { renderTests(a); return; }
   if (!frames.has(a.no)) {
-    const f = document.createElement('iframe');
-    f.src = chatUrl(a.bot); f.title = `${a.name} 대화 창`; f.allow = 'clipboard-write';
+    const f = document.createElement('div');
+    f.className = 'wc'; f.setAttribute('role', 'region'); f.setAttribute('aria-label', `${a.name} 대화 창`);
     $('chat').append(f); frames.set(a.no, f);
+    mountChat(f, a);
   }
   frames.get(a.no).hidden = false;
   renderTests(a);
