@@ -86,7 +86,7 @@ a { color: var(--accent); }
 
 .main { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s5) var(--s6); min-width: 0; min-height: 0; }
 .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s4); }
-.head-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.head-actions { flex: none; display: flex; flex-wrap: wrap; gap: var(--s2); }   /* 설명이 길어도 단추 3개는 한 줄로(좁아지는 건 설명 쪽) */
 .head h1 { font-size: 21px; line-height: 1.36; font-weight: 600; letter-spacing: -0.008em; }
 .role { color: var(--ink-secondary); font-size: 15px; }
 .chat { position: relative; flex: 1; min-height: 480px; background: var(--surface); border: 1px solid var(--divider); border-radius: var(--r-lg); overflow: hidden; }
@@ -159,6 +159,7 @@ a { color: var(--accent); }
   .brand { flex: 1; min-width: 0; }   /* 이름과 화면 전환 단추는 첫 줄에, 제품 표시는 둘째 줄에 */
   .brand-sub { display: block; margin-left: 0; }
   .made-with { order: 3; flex-basis: 100%; padding-left: 0; border-left: 0; }
+  #open-flow { order: 4; margin-left: calc(-1 * var(--s4)); }   /* 이름이 눌리지 않게 셋째 줄로, 글자 시작을 이름과 맞춘다 */
   .work { grid-template-columns: 1fr; }
   .agents { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--divider); padding: var(--s2) var(--s3); }
   .group { display: none; }
@@ -320,6 +321,7 @@ a { color: var(--accent); }
   <header class="topbar">
     <p class="brand">업무 에이전트 시연 <span class="brand-sub">외부용 · 로그인 없음</span></p>
     <p class="made-with"><img class="co co-light" src="icons/spin-logo.png" alt="S.Pin Technology" width="61" height="20"><img class="co co-dark" src="icons/spin-logo-white.png" alt="S.Pin Technology" width="61" height="20"><span class="sep" aria-hidden="true"></span><img src="icons/copilot-studio.svg" alt="" width="22" height="22"><span>Microsoft Copilot Studio로 만든 데모</span></p>
+    <button class="btn btn-quiet" id="open-flow" type="button" aria-haspopup="dialog">전체 흐름 영상</button>
     <button class="btn btn-quiet" id="theme" type="button" aria-pressed="false">어두운 화면</button>
   </header>
   <div class="work">
@@ -396,6 +398,8 @@ const FILES = {
 const VIDEOS = { 6: 'videos/06-front-desk.mp4', 1: 'videos/01-proposal-quote.mp4', 2: 'videos/02-license.mp4', 3: 'videos/03-billing.mp4',
   4: 'videos/04-ticket-triage.mp4', 5: 'videos/05-weekly-report.mp4', 7: 'videos/07-project-update.mp4', 8: 'videos/08-meeting-agenda.mp4',
   9: 'videos/09-task-extraction.mp4', 10: 'videos/10-decision-log.mp4', 11: 'videos/11-data-insights.mp4' };
+// 고객 미팅 전체 흐름(공용 사이트 → 관심 확인 → 이 사이트 대화 → 다음 단계, 2분 9초). 만든 곳: copilot-harness-agents scripts/flow_video.py
+const FLOW_VIDEO = 'videos/00-customer-flow.mp4';
 // 업무 소개 팝업. 출처: copilot-harness-agents의 agents/NN/instructions.md·skills, agents/EXTERNAL.md("원본에서 뺀 것" = more)
 const INFO = {
   6: { who: '처음 쓰는 사람 누구나', when: '어느 담당에게 물어야 할지 모를 때',
@@ -693,6 +697,10 @@ async function copy(text, btn) {
 $('video-close').addEventListener('click', () => $('video-dlg').close());
 $('video-dlg').addEventListener('close', () => $('video').pause());   // Esc로 닫아도 멈춘다
 $('info-close').addEventListener('click', () => $('info-dlg').close());
+$('open-flow').addEventListener('click', () => {
+  $('video-title').textContent = '고객 미팅 전체 흐름 · 2분 9초'; $('video').src = FLOW_VIDEO;
+  $('video-dlg').showModal(); $('video').play().catch(() => {});
+});
 
 renderNav();
 addEventListener('hashchange', () => show(location.hash.slice(1)));
