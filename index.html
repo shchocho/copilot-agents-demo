@@ -121,6 +121,32 @@ a { color: var(--accent); }
 .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s3); }
 .dlg-head h2 { font-size: 17px; line-height: 1.4; font-weight: 600; }
 .video-dlg video { display: block; width: 100%; height: auto; max-height: calc(100vh - 140px); border-radius: var(--r-md); background: #fff; }
+/* 업무 소개: 누가·언제 + 넣는 것 → 에이전트가 하는 일 → 받는 것 → 사람이 하는 일 */
+.info-dlg { padding: var(--s6); --i-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E"); }
+.info-dlg .dlg-head { align-items: flex-start; margin-bottom: var(--s4); }
+.info-dlg .dlg-head h2 { font-size: 21px; line-height: 1.36; }
+.info-kicker { font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+.info-meta { display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s4); margin-bottom: var(--s5); font-size: 15px; }
+.info-meta dt { font-weight: 600; color: var(--ink-muted); }
+.flow { display: grid; grid-template-columns: 1fr 1.3fr 1fr 1fr; gap: var(--s8); }
+.flow > li { position: relative; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4); border: 1px solid var(--divider); border-radius: var(--r-lg); background: var(--canvas); font-size: 15px; line-height: 1.5; }
+.flow > li:not(:last-child)::after { content: ""; position: absolute; top: 50%; right: -26px; width: 20px; height: 20px; translate: 0 -50%; background: var(--ink-muted);
+  mask: var(--i-next) center / contain no-repeat; -webkit-mask: var(--i-next) center / contain no-repeat; }
+.flow h3 { display: flex; align-items: center; gap: var(--s2); font-size: 13px; font-weight: 600; color: var(--ink-secondary); }
+.flow .by-agent { background: var(--accent-subtle); border-color: transparent; }
+.flow .by-agent h3 { color: var(--accent); }
+.flow ul, .flow ol { display: grid; gap: var(--s2); }
+.flow ul li { padding-left: 0.9em; text-indent: -0.9em; }
+.flow ul li::before { content: "·"; display: inline-block; width: 0.9em; text-indent: 0; color: var(--ink-muted); font-weight: 700; }
+.flow ol { counter-reset: step; }
+.flow ol li { display: flex; gap: var(--s2); }
+.flow ol li::before { counter-increment: step; content: counter(step); flex: none; min-width: 1em; font: 500 14px/1.6 var(--font-mono); color: var(--accent); }
+.info-more { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--divider); font-size: 14px; color: var(--ink-secondary); }
+.info-more strong { font-weight: 600; color: var(--ink); }
+@media (max-width: 899px) {
+  .flow { grid-template-columns: 1fr; gap: var(--s6); }
+  .flow > li:not(:last-child)::after { top: auto; right: auto; bottom: -22px; left: 50%; translate: -50% 0; rotate: 90deg; }
+}
 @media (max-width: 1279px) {
   .app { height: auto; min-height: 100dvh; }
   .work { grid-template-columns: 260px minmax(0, 1fr); }
@@ -306,6 +332,7 @@ a { color: var(--accent); }
           <p class="role" id="agent-role"></p>
         </div>
         <div class="head-actions">
+          <button class="btn btn-secondary" id="open-info" type="button" aria-haspopup="dialog">업무 소개</button>
           <button class="btn btn-secondary" id="new-chat" type="button" hidden>새 대화</button>
           <a class="btn btn-secondary" id="open-copilot" target="_blank" rel="noopener">Copilot에서 열기<span aria-hidden="true"> ↗</span></a>
           <button class="btn btn-secondary" id="open-video" type="button" aria-haspopup="dialog" hidden>시연 영상</button>
@@ -331,6 +358,17 @@ a { color: var(--accent); }
 <dialog class="video-dlg" id="video-dlg" aria-labelledby="video-title">
   <div class="dlg-head"><h2 id="video-title"></h2><button class="btn btn-quiet btn-sm" type="button" id="video-close">닫기</button></div>
   <video id="video" controls muted playsinline preload="none"></video>
+</dialog>
+<dialog class="video-dlg info-dlg" id="info-dlg" aria-labelledby="info-title" closedby="any">
+  <div class="dlg-head"><div><p class="info-kicker" id="info-kicker"></p><h2 id="info-title"></h2></div><button class="btn btn-quiet btn-sm" type="button" id="info-close">닫기</button></div>
+  <dl class="info-meta"><dt>누가</dt><dd id="info-who"></dd><dt>언제</dt><dd id="info-when"></dd></dl>
+  <ol class="flow" aria-label="업무 흐름">
+    <li><h3>넣는 것</h3><ul id="info-in"></ul></li>
+    <li class="by-agent"><h3><img src="icons/copilot-studio.svg" alt="" width="18" height="18">에이전트가 하는 일</h3><ol id="info-steps"></ol></li>
+    <li><h3>받는 것</h3><ul id="info-out"></ul></li>
+    <li><h3>사람이 하는 일</h3><p id="info-human"></p></li>
+  </ol>
+  <p class="info-more"><strong>내부용에 더할 수 있는 것</strong><span id="info-more"></span></p>
 </dialog>
 <script src="https://cdn.botframework.com/botframework-webchat/4.18.0/webchat.js" integrity="sha384-YCF4860lf811lnrrIBL4pfZ+UqiNit+8lXEhSY3R+dSc+C1rg6UnEQR5avdOTbj0" crossorigin="anonymous"></script>
 <script>
@@ -358,6 +396,53 @@ const FILES = {
 const VIDEOS = { 6: 'videos/06-front-desk.mp4', 1: 'videos/01-proposal-quote.mp4', 2: 'videos/02-license.mp4', 3: 'videos/03-billing.mp4',
   4: 'videos/04-ticket-triage.mp4', 5: 'videos/05-weekly-report.mp4', 7: 'videos/07-project-update.mp4', 8: 'videos/08-meeting-agenda.mp4',
   9: 'videos/09-task-extraction.mp4', 10: 'videos/10-decision-log.mp4', 11: 'videos/11-data-insights.mp4' };
+// 업무 소개 팝업. 출처: copilot-harness-agents의 agents/NN/instructions.md·skills, agents/EXTERNAL.md("원본에서 뺀 것" = more)
+const INFO = {
+  6: { who: '처음 쓰는 사람 누구나', when: '어느 담당에게 물어야 할지 모를 때',
+    input: ['하고 싶은 일 한 줄'], steps: ['질문의 뜻 파악', '담당 에이전트 10개 중 고르기', '담당에게 넘기고 답 받기'],
+    output: ['담당 에이전트의 답', '담당이 없으면 맡는 업무 안내'], human: '파일이 필요한 일은 담당 에이전트를 직접 고릅니다.',
+    more: 'Teams·Microsoft 365 Copilot의 하나뿐인 창구, 카카오톡 채널 연결' },
+  1: { who: '영업 담당', when: '고객이 라이선스 견적이나 제안서를 요청했을 때',
+    input: ['고객·제품·수량을 적은 요청 한 줄', '고객 요약 문서(있으면)'], steps: ['가격표와 견적 규칙 적용', '금액·부가세를 스크립트로 계산', '제안서 양식에 맞춰 작성'],
+    output: ['견적 Excel', '제안서 Word 초안'], human: '할인과 제안서 확정은 사람이 승인합니다.',
+    more: 'Work IQ(메일·회의 근거), 제안서 승인·OneDrive 보관 워크플로' },
+  2: { who: '영업·고객 관리 담당', when: '계약 갱신 전에 안 쓰는 라이선스를 줄일 때',
+    input: ['라이선스 사용량 파일(Excel)'], steps: ['사용 기록으로 안 쓰는 석 판정', '낮은 요금제로 바꿀 사람 찾기', '1년 절감액 계산'],
+    output: ['석별 판정 표(Excel·CSV)', '절감액 요약'], human: '보안 기능을 쓰는 사람은 보안팀이 확인합니다.',
+    more: 'Work IQ(메일·회의 근거), 리포트 메일 초안 워크플로, Microsoft Learn 문서 근거' },
+  3: { who: '정산·재무 담당', when: '매월 Microsoft 청구서와 고객 청구 금액을 맞출 때',
+    input: ['CSP 청구서(CSV)', '고객 청구 내역(CSV)'], steps: ['구독 번호로 두 파일 맞추기', '수량·단가·금액 차이 찾기', '건별 과다·과소 금액 계산'],
+    output: ['불일치 목록', '건별 금액 영향 표'], human: '고객 정정 청구는 담당자가 정합니다.',
+    more: '매월 1일 자동 대사, Teams 승인, 메일 초안' },
+  4: { who: '기술지원 담당', when: '고객 문의가 들어와 급한 순서와 담당 팀을 정할 때',
+    input: ['문의 본문 한 건', '또는 티켓 목록(CSV)'], steps: ['증상과 영향 범위 읽기', '긴급도 S1~S4 정하기', '담당 팀과 첫 응답 시한 정하기'],
+    output: ['분류 표', '고객 답변 초안'], human: '답장 발송은 담당자가 정합니다.',
+    more: '새 티켓 자동 분류, 담당 배정 워크플로, Microsoft Learn 문서 근거' },
+  5: { who: '팀원·팀장', when: '한 주 동안 한 일을 보고서로 정리할 때',
+    input: ['활동 로그(CSV)'], steps: ['기간·고객별 시간 집계', '지난주 대비 증감 계산', '보고 양식으로 정리'],
+    output: ['주간·분기 보고서 초안'], human: '내용을 확인하고 사람이 보냅니다.',
+    more: 'Work IQ(메일·회의 근거), 금요일 자동 작성, Teams로 보내기' },
+  7: { who: '프로젝트 관리자(PM)', when: '고객에게 프로젝트 상태를 보고할 때',
+    input: ['프로젝트 현황 Excel'], steps: ['상태 색(RAG) 정하기', '지연 일수와 새 리스크 찾기', '고객에게 요청할 것 정리'],
+    output: ['상태 보고서 Word'], human: '고객에게 보내기 전에 PM이 확인합니다.',
+    more: 'Work IQ(메일·회의 근거), 보고 초안 보내기' },
+  8: { who: '회의를 여는 사람', when: '고객 회의 시간과 안건을 정할 때',
+    input: ['참석자 가용시간(CSV)', '지난 회의록'], steps: ['모두 비는 시간 찾기', '일정 후보 3개 고르기', '미결 사항으로 안건·시간 배분'],
+    output: ['일정 후보 3개', '안건 Word'], human: '후보를 고르고 초대는 사람이 보냅니다.',
+    more: 'Work IQ(일정·메일 근거), 안건 초안 보내기' },
+  9: { who: '회의 참석자·PM', when: '회의가 끝나고 할 일을 나눌 때',
+    input: ['회의록이나 메일(첨부·붙여 넣기)'], steps: ['할 일 문장 찾기', '담당자와 기한 정하기', '취소·제외를 가르고 근거 붙이기'],
+    output: ['할 일 Excel(진행·취소·제외)'], human: '애매한 담당·기한은 사람이 확정합니다.',
+    more: 'Work IQ(메일·회의 근거), Microsoft To Do 등록' },
+  10: { who: '팀장·PM', when: '회의에서 정한 결정을 기록할 때',
+    input: ['회의록', '기존 결정 로그(CSV)'], steps: ['확정된 결정만 고르기', '이전 결정과 충돌 찾기', '번호와 검토일 붙이기'],
+    output: ['새 결정 목록', '충돌 표'], human: '충돌한 이전 결정은 사람이 정리합니다.',
+    more: 'Work IQ(메일·회의 근거), 결정 로그 조회·반영' },
+  11: { who: '영업 관리·경영 지원', when: '매출 같은 표에서 눈에 띄는 점을 찾을 때',
+    input: ['표 데이터(CSV·Excel)'], steps: ['추세와 증감 계산', '튀는 값과 불완전한 달 찾기', '증감 기여도 나누기'],
+    output: ['숫자 근거 요약', '차트 Excel'], human: '원인과 예측은 사람이 판단합니다.',
+    more: 'Work IQ(메일·회의 근거), Memory, 정기 갱신' },
+};
 const AGENTS = [
   { no: '6', group: '처음이면', bot: 'crb2f_bot_v9GPEk', title: null, name: '안내 데스크',
     role: '요청을 알맞은 담당 에이전트(1~5번, 7~11번)에게 넘깁니다. 담당이 만든 파일은 여기로 넘어오지 않으니, 파일이 필요하면 담당 에이전트를 고르세요.',
@@ -563,6 +648,14 @@ function show(no) {
   $('agent-name').textContent = a.name; $('agent-role').textContent = a.role;
   $('open-copilot').hidden = !a.title;
   if (a.title) { $('open-copilot').href = copilotUrl(a.title); $('open-copilot').setAttribute('aria-label', `${a.name}를 Microsoft 365 Copilot에서 열기 (새 창)`); }
+  $('open-info').onclick = () => {
+    const i = INFO[a.no], fill = (id, items) => $(id).replaceChildren(...items.map(t => Object.assign(document.createElement('li'), { textContent: t })));
+    $('info-kicker').textContent = `업무 소개 · ${a.no}번`; $('info-title').textContent = a.name;
+    $('info-who').textContent = i.who; $('info-when').textContent = i.when;
+    fill('info-in', i.input); fill('info-steps', i.steps); fill('info-out', i.output);
+    $('info-human').textContent = i.human; $('info-more').textContent = i.more;
+    $('info-dlg').showModal();
+  };
   $('open-video').hidden = !VIDEOS[a.no];
   $('open-video').onclick = () => {
     $('video-title').textContent = `${a.name} · 시험 1 녹화`; $('video').src = VIDEOS[a.no];
@@ -599,12 +692,14 @@ async function copy(text, btn) {
 
 $('video-close').addEventListener('click', () => $('video-dlg').close());
 $('video-dlg').addEventListener('close', () => $('video').pause());   // Esc로 닫아도 멈춘다
+$('info-close').addEventListener('click', () => $('info-dlg').close());
 
 renderNav();
 addEventListener('hashchange', () => show(location.hash.slice(1)));
 show(location.hash.slice(1));
 console.assert(AGENTS.every(a => (a.bot === null || /^crb2f_\w+$/.test(a.bot)) && (a.title === null || /^T_[0-9a-f-]{36}$/.test(a.title))), '봇 이름·앱 ID 형식 오류');
 console.assert(AGENTS.every(a => VIDEOS[a.no]), '시연 영상 없는 에이전트');
+console.assert(AGENTS.every(a => ['who', 'when', 'input', 'steps', 'output', 'human', 'more'].every(k => INFO[a.no]?.[k]?.length)), '업무 소개 빠진 에이전트');
 </script>
 </body>
 </html>
